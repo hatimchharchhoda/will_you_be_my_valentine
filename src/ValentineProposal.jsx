@@ -7,37 +7,53 @@ export default function ValentineProposal() {
   const [noAttempts, setNoAttempts] = useState(0);
   const [accepted, setAccepted] = useState(false);
   const [hearts, setHearts] = useState([]);
+  const [yesSize, setYesSize] = useState(1);
 
   const handleNoHover = () => {
     const attempts = noAttempts + 1;
     setNoAttempts(attempts);
     
+    // Make Yes button grow with each attempt
+    setYesSize(1 + attempts * 0.15);
+    
     let randomX, randomY;
     
-    if (attempts < 4) {
-      // First 3 attempts: move randomly around the screen
-      const maxX = 200;
-      const maxY = 150;
+    if (attempts < 6) {
+      // First 6 attempts: move randomly around the screen with increasing distance
+      const maxX = 250 + attempts * 50;
+      const maxY = 200 + attempts * 30;
+      randomX = Math.random() * maxX - maxX / 2;
+      randomY = Math.random() * maxY - maxY / 2;
+    } else if (attempts < 10) {
+      // Attempts 7-10: move even more frantically
+      const maxX = 400;
+      const maxY = 300;
       randomX = Math.random() * maxX - maxX / 2;
       randomY = Math.random() * maxY - maxY / 2;
     } else {
-      // After 3 attempts: move closer to Yes button position (slightly offset to go under it)
-      randomX = -10 - (Math.random() * 20); // Move toward Yes button
-      randomY = -5 - (Math.random() * 10);
+      // After 10 attempts: move closer to Yes button position and shrink rapidly
+      randomX = -10 - (Math.random() * 30);
+      randomY = -5 - (Math.random() * 15);
     }
     
     setNoPosition({ x: randomX, y: randomY });
     
-    // Shrink the button more aggressively - disappears after 4 attempts
-    const newSize = Math.max(0.05, 1 - attempts * 0.25);
+    // Shrink the button more gradually - disappears after 12 attempts
+    const newSize = Math.max(0.02, 1 - attempts * 0.08);
     setNoSize(newSize);
   };
 
   const getEncouragementText = () => {
     if (noAttempts === 1) return "Oh no! Give it another thought... 🥺";
     if (noAttempts === 2) return "Please? It would make me so happy! 💖";
-    if (noAttempts === 3) return "I really hope you'll say yes... 🌹";
-    if (noAttempts >= 4) return "I think you know what the answer should be... 😊💕";
+    if (noAttempts === 3) return "Come on, you know you want to! 🌹";
+    if (noAttempts === 4) return "I really hope you'll say yes... 💕";
+    if (noAttempts === 5) return "The Yes button looks pretty good, doesn't it? 😊";
+    if (noAttempts === 6) return "You're making this harder than it needs to be! 😅";
+    if (noAttempts === 7) return "Just click Yes already! 💝";
+    if (noAttempts === 8) return "I believe in us! Say yes! ✨";
+    if (noAttempts === 9) return "Almost there... you know what to do! 💗";
+    if (noAttempts >= 10) return "The universe wants you to say YES! 😊💕✨";
     return "";
   };
 
@@ -156,12 +172,15 @@ export default function ValentineProposal() {
 
           {/* Buttons container */}
           <div style={styles.buttonsContainer}>
-            {/* Yes Button */}
+            {/* Yes Button - grows with each No attempt */}
             <button
               onClick={handleYesClick}
-              style={styles.yesButton}
-              onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.1)'}
-              onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+              style={{
+                ...styles.yesButton,
+                transform: `scale(${yesSize})`,
+              }}
+              onMouseEnter={(e) => e.currentTarget.style.transform = `scale(${yesSize * 1.1})`}
+              onMouseLeave={(e) => e.currentTarget.style.transform = `scale(${yesSize})`}
             >
               <span style={styles.buttonText}>Yes! 💕</span>
             </button>
@@ -174,17 +193,18 @@ export default function ValentineProposal() {
               style={{
                 ...(noAttempts === 0 ? styles.noButtonInitial : styles.noButton),
                 transform: noAttempts > 0 ? `translate(${noPosition.x}px, ${noPosition.y}px) scale(${noSize})` : 'none',
-                opacity: noAttempts > 0 && noSize < 0.2 ? 0.3 : 1,
-                zIndex: noAttempts > 0 && noSize < 0.2 ? 1 : 10,
+                opacity: noAttempts > 0 && noSize < 0.15 ? 0.2 : 1,
+                zIndex: noAttempts > 0 && noSize < 0.15 ? 1 : 10,
+                cursor: noSize < 0.15 ? 'not-allowed' : 'pointer',
               }}
             >
-              No 😢
+              {noAttempts >= 8 ? '???' : 'No 😢'}
             </button>
           </div>
 
           {/* Encouragement text - always show when attempts > 0 */}
           {noAttempts > 0 && (
-            <p style={noAttempts >= 4 ? styles.encouragementStrong : styles.encouragement}>
+            <p style={noAttempts >= 7 ? styles.encouragementStrong : styles.encouragement}>
               {getEncouragementText()}
             </p>
           )}
@@ -415,10 +435,10 @@ const styles = {
   encouragementStrong: {
     textAlign: 'center',
     marginTop: '2rem',
-    fontSize: '1.125rem',
-    fontWeight: '600',
+    fontSize: '1.25rem',
+    fontWeight: '700',
     color: '#db2777',
-    animation: 'bounce 1s infinite',
+    animation: 'shake 0.5s infinite',
   },
   
   // Decorative hearts
@@ -589,6 +609,18 @@ const styles = {
       }
       50% {
         transform: translateY(-10px);
+      }
+    }
+    
+    @keyframes shake {
+      0%, 100% {
+        transform: translateX(0);
+      }
+      25% {
+        transform: translateX(-5px);
+      }
+      75% {
+        transform: translateX(5px);
       }
     }
     
