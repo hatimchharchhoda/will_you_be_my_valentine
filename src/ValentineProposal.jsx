@@ -80,7 +80,7 @@ export default function ValentineProposal() {
           </h1>
           
           <p style={styles.successSubtitle}>
-            I knew you'd say yes, Dridi! 💕
+            I knew you'd say yes, Driti! 💕
           </p>
           
           <div style={styles.gifContainer}>
@@ -138,7 +138,7 @@ export default function ValentineProposal() {
             </div>
             
             <h1 style={styles.mainTitle}>
-              Hey Dridi! 💝
+              Hey Driti! 💝
             </h1>
             
             <div style={styles.divider}></div>
