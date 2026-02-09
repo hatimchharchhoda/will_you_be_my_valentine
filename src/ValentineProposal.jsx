@@ -12,7 +12,6 @@ export default function ValentineProposal() {
     const attempts = noAttempts + 1;
     setNoAttempts(attempts);
     
-    // Calculate new random position that eventually moves toward the Yes button
     let randomX, randomY;
     
     if (attempts < 4) {
